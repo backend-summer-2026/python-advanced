@@ -1,24 +1,48 @@
-import json
-from decorators import timer, is_json
-from typing import Any
+import asyncio
+import time
+
+import httpx
+
+BASE_URL = "https://httpbin.org"
+
+async def process_01():
+    print('start 01')
+    async with httpx.AsyncClient() as client:
+        r = await client.get(f"{BASE_URL}/delay/3", timeout=30)
+    print('end 01')
+
+async def process_02():
+    print('start 02')
+    async with httpx.AsyncClient() as client:
+        r = await client.get(f"{BASE_URL}/delay/4", timeout=30)
+    print('end 02')
+
+async def process_03():
+    print('start 03')
+    async with httpx.AsyncClient() as client:
+        r = await client.get(f"{BASE_URL}/delay/2", timeout=30)
+    print('end 03')
+
+async def process_04():
+    print('start 04')
+    async with httpx.AsyncClient() as client:
+        r = await client.get(f"{BASE_URL}/delay/5", timeout=30)
+    print('end 04')
 
 
-@timer
-def get_result() -> None:
-    result = 0
-    for i in range(1_000_000):
-        result += i
+async def main():
+    start_time = time.perf_counter()
 
-    print(result)
+    await asyncio.gather(
+        process_01(),
+        process_02(),
+        process_03(),
+        process_04()
+    )
 
+    end_time = time.perf_counter()
 
-@is_json
-def read_json(file_path: str) -> Any:
-    with open(file_path) as f:
-        data = json.load(f)
-    return data
+    print(f'total:', end_time - start_time)
 
-
-data = read_json('data.json')
-print(data)
-
+if __name__ == '__main__':
+    asyncio.run(main())
